@@ -269,6 +269,12 @@ public final class Player implements PlaybackListener, Listener {
 
     private boolean screenOn = true;
 
+    // Stream URL before playback is blocked
+    private String blockedStreamUrl;
+
+    // Stream URL whose view count should be skipped after unblocking
+    private String streamUrlToSkipViewCount;
+
     /*//////////////////////////////////////////////////////////////////////////
     // Constructor
     //////////////////////////////////////////////////////////////////////////*/
@@ -1123,6 +1129,11 @@ public final class Player implements PlaybackListener, Listener {
             Log.d(TAG, "Playback - onPlaybackBlock() called");
         }
 
+        blockedStreamUrl = Optional.ofNullable(currentMetadata)
+            .flatMap(MediaItemTag::getMaybeStreamInfo)
+            .map(StreamInfo::getUrl)
+            .orElse(null);
+
         currentItem = null;
         currentMetadata = null;
         simpleExoPlayer.stop();
@@ -1143,6 +1154,10 @@ public final class Player implements PlaybackListener, Listener {
         if (currentState == STATE_BLOCKED) {
             changeState(STATE_BUFFERING);
         }
+
+        streamUrlToSkipViewCount = blockedStreamUrl;
+        blockedStreamUrl = null;
+
         simpleExoPlayer.setMediaSource(mediaSource, false);
         simpleExoPlayer.prepare();
     }
@@ -1922,7 +1937,15 @@ public final class Player implements PlaybackListener, Listener {
         maybeAutoQueueNextStream(info);
 
         loadCurrentThumbnail(info.getThumbnails());
-        registerStreamViewed();
+
+        final String currentStreamUrl = info.getUrl();
+        final boolean skipViewCount =
+                currentStreamUrl.equals(streamUrlToSkipViewCount);
+
+        streamUrlToSkipViewCount = null;
+        if (!skipViewCount) {
+            registerStreamViewed();
+        }
 
         notifyMetadataUpdateToListeners();
         notifyAudioTrackUpdateToListeners();
