@@ -1155,6 +1155,9 @@ public final class Player implements PlaybackListener, Listener {
             changeState(STATE_BUFFERING);
         }
 
+        Log.d(TAG, "WatchCount: onPlaybackUnblock, currentMetadata="
+            + (currentMetadata == null ? "null" : "not null"));
+
         streamUrlToSkipViewCount = blockedStreamUrl;
         blockedStreamUrl = null;
 
@@ -1416,6 +1419,9 @@ public final class Player implements PlaybackListener, Listener {
                     Log.d(TAG, "ExoPlayer - onEvents() update stream info: " + info.getName());
                 }
                 if (previousInfo == null || !previousInfo.getUrl().equals(info.getUrl())) {
+                    Log.d(TAG, "WatchCount: updateMetadataWith, previousInfo="
+                        + (previousInfo == null ? "null" : previousInfo.getUrl())
+                        + ", currentInfo=" + info.getUrl());
                     // only update with the new stream info if it has actually changed
                     updateMetadataWith(info);
                 } else if (previousAudioTrack == null
@@ -1941,6 +1947,11 @@ public final class Player implements PlaybackListener, Listener {
         final String currentStreamUrl = info.getUrl();
         final boolean skipViewCount =
                 currentStreamUrl.equals(streamUrlToSkipViewCount);
+
+        Log.d(TAG, "WatchCount: updateMetadataWith, "
+                + "currentUrl=" + currentStreamUrl
+                + ", skipUrl=" + streamUrlToSkipViewCount
+                + ", skip=" + skipViewCount);
 
         streamUrlToSkipViewCount = null;
         if (!skipViewCount) {
