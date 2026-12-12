@@ -224,10 +224,20 @@ public class MediaSourceManager {
             return;
         }
 
+        Log.d(TAG, "WatchCount: onPlayQueueChanged, "
+                + "event=" + event.type()
+                + ", queueSize=" + playQueue.size()
+                + ", queueIndex=" + playQueue.getIndex()
+                + ", isComplete=" + playQueue.isComplete()
+                + ", isReady=" + isPlayQueueReady()
+                + ", isBlocked=" + isBlocked.get());
+
         // Event specific action
         switch (event.type()) {
             case INIT:
             case ERROR:
+                Log.d(TAG, "WatchCount: maybeBlock triggered by "
+                    + event.type());
                 maybeBlock();
             case APPEND:
                 populateSources();
@@ -273,6 +283,8 @@ public class MediaSourceManager {
         }
 
         if (!isPlayQueueReady()) {
+            Log.d(TAG, "WatchCount: maybeBlock triggered by "
+                + "!isPlayQueueReady()");
             maybeBlock();
             playQueue.fetch();
         }
@@ -304,7 +316,7 @@ public class MediaSourceManager {
 
     private void maybeBlock() {
         if (DEBUG) {
-            Log.d(TAG, "maybeBlock() called.");
+            Log.d(TAG, "WatchCount: maybeBlock() called.");
         }
 
         if (isBlocked.get()) {
@@ -319,7 +331,7 @@ public class MediaSourceManager {
 
     private boolean maybeUnblock() {
         if (DEBUG) {
-            Log.d(TAG, "maybeUnblock() called.");
+            Log.d(TAG, "WatchCount: maybeUnblock() called.");
         }
 
         if (isBlocked.get()) {

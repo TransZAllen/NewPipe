@@ -44,6 +44,9 @@ import static org.schabi.newpipe.player.notification.NotificationConstants.ACTIO
 import static org.schabi.newpipe.player.notification.NotificationConstants.ACTION_SHUFFLE;
 import static org.schabi.newpipe.util.ListHelper.getPopupResolutionIndex;
 import static org.schabi.newpipe.util.ListHelper.getResolutionIndex;
+
+import org.schabi.newpipe.extractor.utils.LogUtil;
+
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 import static coil3.Image_androidKt.toBitmap;
@@ -1125,8 +1128,9 @@ public final class Player implements PlaybackListener, Listener {
         if (exoPlayerIsNull()) {
             return;
         }
+        LogUtil.logTreeDeep("Tree-00", 50);
         if (DEBUG) {
-            Log.d(TAG, "Playback - onPlaybackBlock() called");
+            Log.d(TAG, "WatchCount: Playback - onPlaybackBlock() called");
         }
 
         blockedStreamUrl = Optional.ofNullable(currentMetadata)
@@ -1139,11 +1143,16 @@ public final class Player implements PlaybackListener, Listener {
         simpleExoPlayer.stop();
         isPrepared = false;
 
+        Log.d(TAG, "WatchCount: onPlaybackBlock()"
+            + ", blockedStreamUrl=" + blockedStreamUrl
+            + ", currentMetadata=null, currentItem=null!");
+
         changeState(STATE_BLOCKED);
     }
 
     @Override // own playback listener
     public void onPlaybackUnblock(final MediaSource mediaSource) {
+        LogUtil.logTreeDeep("Tree-00", 50);
         if (DEBUG) {
             Log.d(TAG, "Playback - onPlaybackUnblock() called");
         }
@@ -1160,6 +1169,10 @@ public final class Player implements PlaybackListener, Listener {
 
         streamUrlToSkipViewCount = blockedStreamUrl;
         blockedStreamUrl = null;
+
+        Log.d(TAG, "WatchCount: onPlaybackUnblock"
+            + ", streamUrlToSkipViewCount=" + streamUrlToSkipViewCount
+            + ", blockedStreamUrl=null");
 
         simpleExoPlayer.setMediaSource(mediaSource, false);
         simpleExoPlayer.prepare();
@@ -1418,6 +1431,12 @@ public final class Player implements PlaybackListener, Listener {
                 if (DEBUG) {
                     Log.d(TAG, "ExoPlayer - onEvents() update stream info: " + info.getName());
                 }
+                Log.d(TAG, "WatchCount: onEvents, "
+                    + "previousInfo="
+                    + (previousInfo == null ? "null" : previousInfo.getUrl())
+                    + ", currentInfo="
+                    + (info == null ? "null" : info.getUrl()));
+
                 if (previousInfo == null || !previousInfo.getUrl().equals(info.getUrl())) {
                     Log.d(TAG, "WatchCount: updateMetadataWith, previousInfo="
                         + (previousInfo == null ? "null" : previousInfo.getUrl())
