@@ -1789,6 +1789,11 @@ public final class Player implements PlaybackListener, Listener {
         if (currentState == STATE_COMPLETED) {
             if (playQueue.getIndex() == 0) {
                 seekToDefault();
+                // Manual replay of a finished stream is
+                // a new user-initiated view and is counted.
+                // No metadata update happens here,
+                // so it has to be registered explicitly.
+                registerStreamViewed();
             } else {
                 playQueue.setIndex(0);
             }
