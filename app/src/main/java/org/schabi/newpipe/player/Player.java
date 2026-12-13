@@ -1979,6 +1979,11 @@ public final class Player implements PlaybackListener, Listener {
     private boolean shouldCountView(@NonNull final StreamInfo info) {
         final String currentUrl = info.getUrl();
         final boolean isSameStreamReloaded = currentUrl.equals(streamUrlToSkipViewCount);
+        Log.d(TAG, "WatchCount: shouldCountView()"
+            + ", isSameStreamReloaded=" + isSameStreamReloaded
+            + ", currentUrl=" + currentUrl
+            + ", streamUrlToSkipViewCount=" + streamUrlToSkipViewCount
+        );
         streamUrlToSkipViewCount = null;
 
         return (!isSameStreamReloaded);
