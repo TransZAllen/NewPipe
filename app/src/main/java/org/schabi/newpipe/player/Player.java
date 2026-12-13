@@ -273,6 +273,15 @@ public final class Player implements PlaybackListener, Listener {
 
     private boolean screenOn = true;
 
+    // URL of the stream that was current when playback got blocked.
+    // If the same stream is loaded again right after (quality
+    // switch, network recovery, reload), it is the same viewing,
+    // so `updateMetadataWith()` must not count it as a new view.
+    // - Set only in `onPlaybackBlock()`,
+    // - consumed (and cleared) only in `shouldCountView()`.
+    @Nullable
+    private String streamUrlToSkipViewCount;
+
     /*//////////////////////////////////////////////////////////////////////////
     // Constructor
     //////////////////////////////////////////////////////////////////////////*/
@@ -1131,6 +1140,16 @@ public final class Player implements PlaybackListener, Listener {
             Log.d(TAG, "Playback - onPlaybackBlock() called");
         }
 
+        // Remember the current stream, but never overwrite
+        // an existing mark with null:
+        // repeated blocks (e.g. network failing again) would
+        // otherwise lose it.
+        if (null != currentMetadata) {
+            currentMetadata.getMaybeStreamInfo()
+                    .ifPresent(info -> streamUrlToSkipViewCount =
+                        info.getUrl());
+        }
+
         currentItem = null;
         currentMetadata = null;
         simpleExoPlayer.stop();
@@ -1928,11 +1947,28 @@ public final class Player implements PlaybackListener, Listener {
         maybeAutoQueueNextStream(info);
 
         loadCurrentThumbnail(info.getThumbnails());
-        registerStreamViewed();
+
+        if (shouldCountView(info)) {
+            registerStreamViewed();
+        }
 
         notifyMetadataUpdateToListeners();
         notifyAudioTrackUpdateToListeners();
         UIs.call(playerUi -> playerUi.onMetadataChanged(info));
+    }
+
+
+    // A stream that was blocked and is then loaded again
+    // (e.g.: quality switch, network recovery, reload)
+    // is the same viewing and is not counted again.
+    // Anything else (new video, reopened player) is a new
+    // user-initiated view, and it should be counted.
+    private boolean shouldCountView(@NonNull final StreamInfo info) {
+        final String currentUrl = info.getUrl();
+        final boolean isSameStreamReloaded = currentUrl.equals(streamUrlToSkipViewCount);
+        streamUrlToSkipViewCount = null;
+
+        return (!isSameStreamReloaded);
     }
 
     @NonNull
