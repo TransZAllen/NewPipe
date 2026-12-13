@@ -1781,6 +1781,11 @@ public final class Player implements PlaybackListener, Listener {
             return;
         }
 
+        Log.d(TAG, "WatchCount: play(),"
+            + "currentState==" + currentState
+            + ",playQueue.getIndex()==" + playQueue.getIndex()
+        );
+
         if (currentState == STATE_COMPLETED) {
             if (playQueue.getIndex() == 0) {
                 seekToDefault();
