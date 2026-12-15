@@ -1477,6 +1477,12 @@ public final class Player implements PlaybackListener, Listener {
 
         // Refresh the playback if there is a transition to the next video
         final int newIndex = newPosition.mediaItemIndex;
+
+        Log.d(TAG, "WatchCount: onPositionDiscontinuity()"
+            + ", newIndex=" + newIndex
+            + ", getRepeatMode()=" + getRepeatMode()
+        );
+
         switch (discontinuityReason) {
             case DISCONTINUITY_REASON_AUTO_TRANSITION:
             case DISCONTINUITY_REASON_REMOVE:
