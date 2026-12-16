@@ -1897,6 +1897,16 @@ public final class Player implements PlaybackListener, Listener {
     //////////////////////////////////////////////////////////////////////////*/
     //region StreamInfo history: views and progress
 
+    // Increments the watch count ('repeat_count' in the database)
+    // of the current stream in the history database.
+    // - This method only counts; callers decide whether
+    //   a view should be counted.
+    // - A failed write is ignored so that it cannot
+    //   interrupt playback.
+    // - The core method is HistoryRecordManager.onViewed():
+    //   it creates the history entry on the first view,
+    //   increments repeat_count afterwards, and does nothing
+    //   if stream history is disabled.
     private void registerStreamViewed() {
         getCurrentStreamInfo().ifPresent(info -> databaseUpdateDisposable
                 .add(recordManager.onViewed(info).onErrorComplete().subscribe()));
