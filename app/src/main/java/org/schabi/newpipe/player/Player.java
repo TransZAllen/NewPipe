@@ -1487,12 +1487,9 @@ public final class Player implements PlaybackListener, Listener {
             case DISCONTINUITY_REASON_AUTO_TRANSITION:
             case DISCONTINUITY_REASON_REMOVE:
                 // When player is in single repeat mode and a period transition occurs,
-                // no metadata has changed.
+                // we need to register a view count here since no metadata has changed
                 if (getRepeatMode() == REPEAT_MODE_ONE && newIndex == playQueue.getIndex()) {
-                    // Note: An automatic repeat in REPEAT_MODE_ONE
-                    // mode is not a user-initiated playback, so it
-                    // is not counted as a new view.
-                    // -- So `registerStreamViewed()` not needed here.
+                    registerStreamViewed();
                     break;
                 }
             case DISCONTINUITY_REASON_SEEK:
